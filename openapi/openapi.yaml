@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: 郵便番号API
+  version: 1.0.0
+  description: 郵便番号検索・一括投入API
+paths:
+  /api/postal-codes/:
+    post:
+      operationId: postal_codes_create
+      description: 郵便番号で住所を検索します
+      summary: 郵便番号検索
+      tags:
+      - 郵便番号
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostalCode'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 郵便番号が見つかりません
+          description: ''
+  /api/postal-codes/all/:
+    get:
+      operationId: postal_codes_all_list
+      description: 登録済みの全ての郵便番号データを取得します
+      summary: 郵便番号全件取得
+      tags:
+      - 全郵便番号
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostalCode'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 郵便番号が見つかりません
+          description: ''
+  /api/postal-codes/bulk/:
+    post:
+      operationId: postal_codes_bulk_create
+      description: 郵便番号データを一括で投入します
+      summary: 郵便番号一括投入
+      tags:
+      - 郵便番号
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkPostalCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BulkPostalCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BulkPostalCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkResult'
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                description: データ投入エラー
+          description: ''
+components:
+  schemas:
+    BulkPostalCode:
+      type: object
+      description: |-
+        一括投入リクエストシリアライザ
+        - 検証内容
+            - recordsが空でないこと
+            - 各項目がPostalCodeSerializerのバリデーションを通過すること（必須項目や型など）
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostalCode'
+          description: 郵便番号データのリスト
+      required:
+      - records
+    BulkResult:
+      type: object
+      description: |-
+        「郵便番号一括投入API」のレスポンスを構造化するためのシリアライザ
+        - 一括投入処理の結果（例：成功メッセージや投入件数）をレスポンスとして返す
+            - message: 処理結果のメッセージ
+            - count: 投入されたレコードの件数
+      properties:
+        message:
+          type: string
+          description: 結果メッセージ
+        count:
+          type: integer
+          description: 投入件数
+      required:
+      - count
+      - message
+    PostalCode:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        postal_code:
+          type: string
+          title: 郵便番号
+          maxLength: 7
+        prefecture:
+          type: string
+          title: 都道府県
+          maxLength: 10
+        city:
+          type: string
+          title: 市区町村
+          maxLength: 50
+        town:
+          type: string
+          title: 町域
+          maxLength: 100
+        prefecture_kana:
+          type: string
+          title: 都道府県カナ
+          maxLength: 20
+        city_kana:
+          type: string
+          title: 市区町村カナ
+          maxLength: 100
+        town_kana:
+          type: string
+          title: 町域カナ
+          maxLength: 200
+      required:
+      - city
+      - city_kana
+      - id
+      - postal_code
+      - prefecture
+      - prefecture_kana
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

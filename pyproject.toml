@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "postal-importer"
+version = "1.0.0"
+description = "日本郵便の郵便番号CSVをダウンロード・パース・APIアップロードするツール"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    {name = "Your Name", email = "your.email@example.com"}
+]
+
+dependencies = [
+    "requests>=2.31.0",      # HTTP通信（CSVダウンロード、APIリクエスト）
+    "urllib3>=2.0.0",        # requestsの依存パッケージ
+    "python-dotenv>=1.0.0",  # .envファイルから環境変数を読み込む
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",      # テストフレームワーク
+    "pytest-cov>=4.1.0",  # テストカバレッジ測定
+    "black>=23.0.0",      # コードフォーマッター
+    "isort>=5.12.0",      # import文の自動整理
+    "flake8>=6.1.0",      # コードスタイルチェッカー
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
