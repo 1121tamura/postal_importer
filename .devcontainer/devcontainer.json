@@ -1,28 +1,21 @@
 {
-  "name": "postal-importer-dev",
-  "dockerFile": "../Dockerfile",
-  "context": "..",
-
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2.12.0": {},
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "lts"
-    }
-  },
-
+  "name": "postal_importer",
+  "dockerComposeFile": ["docker-compose.devcon.yaml"],
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "postCreateCommand": "uv pip install --system .",
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-python.python",
-        "ms-python.vscode-pylance"
+        "ms-python.vscode-pylance",
+        "Anthropic.claude-code"
       ],
       "settings": {
-        "python.defaultInterpreterPath": "/usr/local/bin/python"
+        "python.linting.enabled": true,
+        "python.formatting.provider": "black",
+        "editor.formatOnSave": true
       }
     }
-  },
-
-  "postCreateCommand": "pip install -e .",
-
-  "remoteUser": "root"
+  }
 }
