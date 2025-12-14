@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspace:cached
+      - /var/run/docker.sock:/var/run/docker.sock  # Docker-outside-of-docker
+    working_dir: /workspace
+    command: sleep infinity
+    privileged: true  # Docker操作に必要
